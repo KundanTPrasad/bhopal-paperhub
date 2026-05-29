@@ -10,6 +10,7 @@ export const papers: Paper[] = [
     year: 2026,
     examType: "Mid Sem 1",
     thumbnail: "/papers/z_EG_2026_m1.jpg",
+    fileUrl: "/papers/z_EG_2026_m1.jpg",
     fileType: "image",
   },
   {
@@ -21,6 +22,7 @@ export const papers: Paper[] = [
     year: 2026,
     examType: "Mid Sem 1",
     thumbnail: "/papers/z_PHY_2026_m1.jpg",
+    fileUrl: "/papers/z_PHY_2026_m1.jpg",
     fileType: "image",
   },
 ];

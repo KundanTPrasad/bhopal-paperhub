@@ -6,6 +6,9 @@ export interface Paper {
   subject: string;
   year: number;
   examType: string;
+
   thumbnail: string;
+  fileUrl: string;
+
   fileType: "pdf" | "image";
 }

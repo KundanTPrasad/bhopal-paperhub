@@ -72,12 +72,13 @@ cursor-pointer
   </div>
 
   {open && (
-    <ImageViewer
-      image={paper.thumbnail}
-      title={paper.subject}
-      onClose={() => setOpen(false)}
-    />
-  )}
+  <ImageViewer
+    fileUrl={paper.fileUrl}
+    fileType={paper.fileType}
+    title={paper.subject}
+    onClose={() => setOpen(false)}
+  />
+)}
 </>
 
 

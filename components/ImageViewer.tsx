@@ -38,7 +38,10 @@ export default function ImageViewer({
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
 
     return () => {
       window.removeEventListener(
@@ -147,9 +150,6 @@ export default function ImageViewer({
             minScale={0.5}
             maxScale={8}
             centerOnInit
-            wheel={{
-              smoothStep: 0.1,
-            }}
           >
             {({
               zoomIn,
@@ -224,8 +224,14 @@ export default function ImageViewer({
                   </button>
 
                   <button
-                    onClick={() => resetTransform()}
-                    className="px-4 rounded-xl bg-white/10"
+                    onClick={() =>
+                      resetTransform()
+                    }
+                    className="
+                      px-4
+                      rounded-xl
+                      bg-white/10
+                    "
                   >
                     Reset
                   </button>
@@ -233,14 +239,22 @@ export default function ImageViewer({
                   <a
                     href={fileUrl}
                     download
-                    className="p-3 rounded-xl bg-white/10"
+                    className="
+                      p-3
+                      rounded-xl
+                      bg-white/10
+                    "
                   >
                     <Download size={20} />
                   </a>
 
                   <button
                     onClick={onClose}
-                    className="p-3 rounded-xl bg-red-500"
+                    className="
+                      p-3
+                      rounded-xl
+                      bg-red-500
+                    "
                   >
                     <X size={20} />
                   </button>
