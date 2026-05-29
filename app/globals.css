@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --background: #050816;
+  --foreground: #ffffff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, rgba(0,255,255,0.15), transparent 30%),
+    radial-gradient(circle at top right, rgba(0,100,255,0.15), transparent 30%),
+    linear-gradient(to bottom, #050816, #0b1120);
+
+  color: white;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.glass {
+  backdrop-filter: blur(20px);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.glow {
+  box-shadow:
+    0 0 20px rgba(0,255,255,0.3),
+    0 0 40px rgba(0,255,255,0.1);
+}
+
+.text-glow {
+  text-shadow:
+    0 0 10px rgba(0,255,255,0.5),
+    0 0 20px rgba(0,255,255,0.3);
+}
+
+select {
+  color: white;
+}
+select {
+  color: white;
+}
+
+select option {
+  background: #0f172a;
+  color: white;
+}
+
