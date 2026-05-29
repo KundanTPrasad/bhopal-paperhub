@@ -147,9 +147,13 @@ export default function ImageViewer({
           </>
         ) : (
           <TransformWrapper
+            initialScale={1}
             minScale={0.5}
             maxScale={8}
             centerOnInit
+            doubleClick={{
+                disabled: true,
+            }}
           >
             {({
               zoomIn,
@@ -160,18 +164,20 @@ export default function ImageViewer({
                 <TransformComponent
                   wrapperClass="!w-full !h-full"
                 >
-                  <img
+                <img
                     src={fileUrl}
                     alt={title}
                     draggable={false}
                     style={{
-                      transform: `rotate(${rotation}deg)`,
+                        transform: `rotate(${rotation}deg)`,
                     }}
                     className="
-                      max-w-none
-                      select-none
+                        max-w-full
+                        max-h-[85vh]
+                        object-contain
+                        select-none
                     "
-                  />
+                />
                 </TransformComponent>
 
                 <div
