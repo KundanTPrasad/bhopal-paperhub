@@ -4,158 +4,69 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
   @keyframes filterFadeIn {
     from { opacity: 0; transform: translateY(-8px); }
     to   { opacity: 1; transform: translateY(0); }
   }
-
   .filters-wrap {
-    padding: 0 20px 28px;
+    padding: 0 16px 28px;
     max-width: 1400px;
     margin: 0 auto;
     animation: filterFadeIn 0.4s ease both;
   }
-
   .filters-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgba(0,220,255,0.45);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(244,114,182,0.45);
     margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    display: flex; align-items: center; gap: 8px;
   }
   .filters-label::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: rgba(0,220,255,0.1);
+    content: ''; flex: 1; height: 1px;
+    background: rgba(244,114,182,0.1);
   }
-
   .filters-grid {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 10px;
   }
-
   @media (max-width: 1024px) { .filters-grid { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 600px)  { .filters-grid { grid-template-columns: repeat(2, 1fr); } }
-
-  .filter-item {
-    position: relative;
-  }
-
+  .filter-item { position: relative; }
   .filter-select {
-    width: 100%;
-    appearance: none;
-    -webkit-appearance: none;
-    background: rgba(0,220,255,0.04);
-    border: 1px solid rgba(0,220,255,0.12);
-    border-radius: 10px;
-    padding: 10px 32px 10px 12px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    font-weight: 500;
-    color: rgba(255,255,255,0.7);
-    letter-spacing: 0.03em;
-    cursor: pointer;
+    width: 100%; appearance: none; -webkit-appearance: none;
+    background: rgba(244,114,182,0.04);
+    border: 1px solid rgba(244,114,182,0.12);
+    border-radius: 10px; padding: 10px 32px 10px 12px;
+    font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+    color: rgba(255,255,255,0.7); letter-spacing: 0.03em;
+    cursor: pointer; outline: none;
     transition: border-color 0.2s, background 0.2s, color 0.2s;
-    outline: none;
   }
-  .filter-select:hover {
-    border-color: rgba(0,220,255,0.3);
-    background: rgba(0,220,255,0.07);
-  }
-  .filter-select:focus {
-    border-color: rgba(0,220,255,0.55);
-    background: rgba(0,220,255,0.08);
-    color: #fff;
-    box-shadow: 0 0 0 3px rgba(0,220,255,0.07);
-  }
-  .filter-select.active {
-    border-color: rgba(0,220,255,0.5);
-    background: rgba(0,220,255,0.1);
-    color: #00dcff;
-  }
-
-  .filter-select option {
-    background: #0d1526;
-    color: #fff;
-    font-family: 'JetBrains Mono', monospace;
-  }
-
+  .filter-select:hover { border-color: rgba(244,114,182,0.3); background: rgba(244,114,182,0.07); }
+  .filter-select:focus { border-color: rgba(244,114,182,0.55); background: rgba(244,114,182,0.08); color: #fff; box-shadow: 0 0 0 3px rgba(244,114,182,0.07); }
+  .filter-select.active { border-color: rgba(244,114,182,0.5); background: rgba(244,114,182,0.1); color: #f472b6; }
+  .filter-select option { background: #0f0a14; color: #fff; }
   .filter-arrow {
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-    color: rgba(0,220,255,0.4);
-    display: flex;
-    align-items: center;
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    pointer-events: none; color: rgba(244,114,182,0.4);
+    display: flex; align-items: center;
   }
-  .filter-arrow svg {
-    width: 12px; height: 12px;
-    stroke: currentColor; fill: none;
-    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-  }
-
-  .filter-placeholder {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.3);
-  }
-
-  .filters-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    margin-top: 10px;
-    gap: 8px;
-  }
-
-  .filter-active-count {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    color: rgba(0,220,255,0.6);
-    letter-spacing: 0.05em;
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
+  .filter-arrow svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .filters-actions { display: flex; align-items: center; justify-content: flex-end; margin-top: 10px; gap: 8px; }
+  .filter-active-count { font-family: 'DM Mono', monospace; font-size: 10px; color: rgba(244,114,182,0.6); letter-spacing: 0.05em; opacity: 0; transition: opacity 0.2s; }
   .filter-active-count.visible { opacity: 1; }
-
   .filter-reset {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: rgba(255,80,80,0.55);
-    background: rgba(255,80,80,0.06);
-    border: 1px solid rgba(255,80,80,0.15);
-    border-radius: 6px;
-    padding: 5px 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-    opacity: 0;
-    pointer-events: none;
+    font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: rgba(255,100,100,0.55); background: rgba(255,80,80,0.06);
+    border: 1px solid rgba(255,80,80,0.15); border-radius: 6px;
+    padding: 5px 12px; cursor: pointer; transition: all 0.2s;
+    opacity: 0; pointer-events: none;
   }
-  .filter-reset.visible {
-    opacity: 1;
-    pointer-events: all;
-  }
-  .filter-reset:hover {
-    background: rgba(255,80,80,0.12);
-    border-color: rgba(255,80,80,0.35);
-    color: rgba(255,100,100,0.9);
-  }
+  .filter-reset.visible { opacity: 1; pointer-events: all; }
+  .filter-reset:hover { background: rgba(255,80,80,0.12); border-color: rgba(255,80,80,0.35); color: rgba(255,100,100,0.9); }
 `;
 
 const EMPTY = { college: "", branch: "", semester: "", subject: "", year: "", examType: "" };
@@ -206,9 +117,7 @@ export default function Filters({ filters, setFilters }: { filters: any; setFilt
     <>
       <style>{css}</style>
       <section className="filters-wrap">
-
         <div className="filters-label">Filter Papers</div>
-
         <div className="filters-grid">
           {FIELDS.map(({ key, label }) => (
             <div key={key} className="filter-item">
@@ -217,7 +126,7 @@ export default function Filters({ filters, setFilters }: { filters: any; setFilt
                 onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
                 className={`filter-select${filters[key] ? " active" : ""}`}
               >
-                <option value="" className="filter-placeholder">{label}</option>
+                <option value="">{label}</option>
                 {optionsFor(key).map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}
@@ -228,7 +137,6 @@ export default function Filters({ filters, setFilters }: { filters: any; setFilt
             </div>
           ))}
         </div>
-
         <div className="filters-actions">
           <span className={`filter-active-count${activeCount > 0 ? " visible" : ""}`}>
             {activeCount} filter{activeCount !== 1 ? "s" : ""} active
@@ -240,7 +148,6 @@ export default function Filters({ filters, setFilters }: { filters: any; setFilt
             ✕ Clear
           </button>
         </div>
-
       </section>
     </>
   );
