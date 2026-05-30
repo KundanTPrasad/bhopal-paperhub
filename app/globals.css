@@ -12,7 +12,12 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  max-width: 100%;
+  overflow-x: hidden;
+}
 
 body {
   background-color: #0f0a14;
@@ -20,10 +25,11 @@ body {
     radial-gradient(ellipse 80% 55% at -5% -5%,  rgba(192,80,140,0.35) 0%, transparent 55%),
     radial-gradient(ellipse 60% 50% at 100% 0%,  rgba(251,146,60,0.2)  0%, transparent 50%),
     radial-gradient(ellipse 70% 60% at 50% 100%, rgba(139,80,220,0.2)  0%, transparent 60%);
-  background-attachment: fixed;
+  background-attachment: scroll;
   color: #fff;
   font-family: 'DM Sans', sans-serif;
   min-height: 100vh;
+  max-width: 100%;
   overflow-x: hidden;
   line-height: 1.6;
 }
