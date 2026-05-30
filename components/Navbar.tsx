@@ -202,7 +202,7 @@ export default function Navbar() {
           }}
         >
           {/* ── Logo ── */}
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
+          <Link href="https://bhopal-paperhub.vercel.app/" style={{ display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
             <div
               style={{
                 width: 46, height: 46,
@@ -244,7 +244,7 @@ export default function Navbar() {
           {/* ── Desktop nav ── */}
           <div className="hidden md:flex" style={{ alignItems: "center", gap: 4 }}>
 
-            <Link href="/" className={`nav-link-pill ${isActive("/") ? "active" : ""}`}>
+            <Link href="https://bhopal-paperhub.vercel.app/" className={`nav-link-pill ${isActive("/") ? "active" : ""}`}>
               <FaHome size={14} />
               Home
             </Link>
