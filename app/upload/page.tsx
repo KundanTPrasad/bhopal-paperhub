@@ -4,71 +4,48 @@ import { useState, useCallback, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 
 const EXAM_TYPES = ["Mid Sem 1", "Mid Sem 2", "End Sem"];
-const SEMESTERS = ["1", "2", "3", "4", "5", "6", "7", "8"];
+const SEMESTERS  = ["1","2","3","4","5","6","7","8"];
 
 type UploadStage = "idle" | "uploading" | "success" | "error";
 
-/* ─────────────────────────────────────────────────────────────────
-   InputField — defined OUTSIDE UploadPage so React never
-   unmounts/remounts it on re-render (fixes the one-char bug)
-───────────────────────────────────────────────────────────────── */
-function InputField({
-  placeholder,
-  value,
-  onChange,
-  type = "text",
-  disabled = false,
-}: {
-  placeholder: string;
-  value: string;
-  onChange: (v: string) => void;
-  type?: string;
-  disabled?: boolean;
+function InputField({ placeholder, value, onChange, type = "text", disabled = false }: {
+  placeholder: string; value: string; onChange: (v: string) => void;
+  type?: string; disabled?: boolean;
 }) {
   return (
     <input
-      type={type}
-      placeholder={placeholder}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      disabled={disabled}
+      type={type} placeholder={placeholder} value={value}
+      onChange={(e) => onChange(e.target.value)} disabled={disabled}
       style={{
-        width: "100%",
-        padding: "0.8rem 1rem",
-        borderRadius: "0.9rem",
-        background: "#0f1117",
-        border: "1px solid rgba(255,255,255,0.10)",
-        color: "#fff",
-        fontSize: "0.875rem",
-        fontFamily: "'DM Sans', sans-serif",
-        outline: "none",
+        width: "100%", padding: "0.8rem 1rem", borderRadius: "0.9rem",
+        background: "rgba(30,15,38,0.8)",
+        border: "1px solid rgba(244,114,182,0.12)",
+        color: "#fff", fontSize: "0.875rem",
+        fontFamily: "'DM Sans', sans-serif", outline: "none",
         transition: "border-color 0.2s",
         opacity: disabled ? 0.5 : 1,
       }}
-      onFocus={(e) => (e.target.style.borderColor = "rgba(79,255,176,0.6)")}
-      onBlur={(e) => (e.target.style.borderColor = "rgba(255,255,255,0.10)")}
+      onFocus={(e) => (e.target.style.borderColor = "rgba(244,114,182,0.6)")}
+      onBlur={(e)  => (e.target.style.borderColor = "rgba(244,114,182,0.12)")}
     />
   );
 }
 
-/* ─────────────────────────────────────────────────────────────────
-   Main page
-───────────────────────────────────────────────────────────────── */
 export default function UploadPage() {
-  const [college, setCollege] = useState("");
-  const [branch, setBranch] = useState("");
+  const [college,  setCollege]  = useState("");
+  const [branch,   setBranch]   = useState("");
   const [semester, setSemester] = useState("");
-  const [year, setYear] = useState("");
-  const [subject, setSubject] = useState("");
+  const [year,     setYear]     = useState("");
+  const [subject,  setSubject]  = useState("");
   const [examType, setExamType] = useState("Mid Sem 1");
-  const [file, setFile] = useState<File | null>(null);
+  const [file,      setFile]      = useState<File | null>(null);
   const [thumbnail, setThumbnail] = useState<File | null>(null);
-  const [stage, setStage] = useState<UploadStage>("idle");
+  const [stage,    setStage]    = useState<UploadStage>("idle");
   const [progress, setProgress] = useState(0);
-  const [dragOver, setDragOver] = useState(false);
+  const [dragOver,      setDragOver]      = useState(false);
   const [thumbDragOver, setThumbDragOver] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef  = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
 
   const isUploading = stage === "uploading";
@@ -85,18 +62,12 @@ export default function UploadPage() {
   const simulateProgress = () => {
     setProgress(0);
     const interval = setInterval(() => {
-      setProgress((p) => {
-        if (p >= 90) { clearInterval(interval); return p; }
-        return p + Math.random() * 12;
-      });
+      setProgress((p) => { if (p >= 90) { clearInterval(interval); return p; } return p + Math.random() * 12; });
     }, 200);
     return interval;
   };
 
-  const showError = (msg: string) => {
-    setErrorMsg(msg);
-    setStage("error");
-  };
+  const showError = (msg: string) => { setErrorMsg(msg); setStage("error"); };
 
   const resetForm = () => {
     setCollege(""); setBranch(""); setSemester(""); setYear("");
@@ -107,26 +78,23 @@ export default function UploadPage() {
   const uploadPaper = async () => {
     if (!file) return showError("Please select a file to upload.");
     if (isPdf && !thumbnail) return showError("A thumbnail image is required for PDF uploads.");
-    if (!college || !branch || !semester || !year || !subject)
-      return showError("Please fill in all fields.");
+    if (!college || !branch || !semester || !year || !subject) return showError("Please fill in all fields.");
 
-    setStage("uploading");
-    setErrorMsg("");
+    setStage("uploading"); setErrorMsg("");
     const progressInterval = simulateProgress();
 
     try {
       const extension = file.name.split(".").pop();
-      const fileName = `${Date.now()}.${extension}`;
-
+      const fileName  = `${Date.now()}.${extension}`;
       const { error: uploadError } = await supabase.storage.from("papers").upload(fileName, file);
       if (uploadError) throw new Error("File upload failed.");
 
       const { data } = supabase.storage.from("papers").getPublicUrl(fileName);
-      const fileUrl = data.publicUrl;
+      const fileUrl  = data.publicUrl;
       let thumbnailUrl = fileUrl;
 
       if (isPdf && thumbnail) {
-        const thumbExt = thumbnail.name.split(".").pop();
+        const thumbExt  = thumbnail.name.split(".").pop();
         const thumbName = `thumb-${Date.now()}.${thumbExt}`;
         const { error: thumbError } = await supabase.storage.from("papers").upload(thumbName, thumbnail);
         if (thumbError) throw new Error("Thumbnail upload failed.");
@@ -135,15 +103,10 @@ export default function UploadPage() {
       }
 
       const { error: dbError } = await supabase.from("papers").insert([{
-        college, branch,
-        semester: Number(semester),
-        subject,
-        year: Number(year),
-        exam_type: examType,
-        file_url: fileUrl,
-        thumbnail_url: thumbnailUrl,
-        file_type: isPdf ? "pdf" : "image",
-        status: "pending",
+        college, branch, semester: Number(semester), subject,
+        year: Number(year), exam_type: examType,
+        file_url: fileUrl, thumbnail_url: thumbnailUrl,
+        file_type: isPdf ? "pdf" : "image", status: "pending",
       }]);
       if (dbError) throw new Error("Failed to save paper metadata.");
 
@@ -152,8 +115,7 @@ export default function UploadPage() {
       setTimeout(() => { setStage("success"); resetForm(); }, 400);
     } catch (err: unknown) {
       clearInterval(progressInterval);
-      setProgress(0);
-      setStage("error");
+      setProgress(0); setStage("error");
       setErrorMsg(err instanceof Error ? err.message : "Upload failed.");
     }
   };
@@ -162,39 +124,33 @@ export default function UploadPage() {
     <>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
-
         * { box-sizing: border-box; }
-
-        input::placeholder { color: rgba(255,255,255,0.30); }
+        input::placeholder { color: rgba(255,255,255,0.25); }
 
         .upload-page {
           min-height: 100vh;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 2rem 1rem;
-          position: relative;
-          overflow: hidden;
+          display: flex; align-items: center; justify-content: center;
+          padding: 2rem 1rem; position: relative; overflow: hidden;
         }
 
-        .bg-orb {
-          position: fixed;
-          border-radius: 50%;
-          filter: blur(80px);
-          pointer-events: none;
-          z-index: 0;
-        }
+        .bg-orb { position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0; }
         .orb-1 {
           width: 500px; height: 500px;
-          background: radial-gradient(circle, rgba(79,255,176,0.06) 0%, transparent 70%);
+          background: radial-gradient(circle, rgba(244,114,182,0.08) 0%, transparent 70%);
           top: -150px; right: -100px;
           animation: drift 12s ease-in-out infinite alternate;
         }
         .orb-2 {
           width: 400px; height: 400px;
-          background: radial-gradient(circle, rgba(99,102,241,0.05) 0%, transparent 70%);
+          background: radial-gradient(circle, rgba(192,132,252,0.06) 0%, transparent 70%);
           bottom: -100px; left: -80px;
           animation: drift 15s ease-in-out infinite alternate-reverse;
+        }
+        .orb-3 {
+          width: 300px; height: 300px;
+          background: radial-gradient(circle, rgba(251,146,60,0.05) 0%, transparent 70%);
+          top: 50%; left: 50%; transform: translate(-50%,-50%);
+          animation: drift 18s ease-in-out infinite alternate;
         }
         @keyframes drift {
           from { transform: translate(0, 0); }
@@ -202,60 +158,42 @@ export default function UploadPage() {
         }
 
         .card {
-          position: relative;
-          z-index: 1;
-          width: 100%;
-          max-width: 680px;
-          background: rgba(15,17,23,0.85);
+          position: relative; z-index: 1;
+          width: 100%; max-width: 680px;
+          background: rgba(20,10,28,0.85);
           backdrop-filter: blur(24px);
-          border: 1px solid rgba(255,255,255,0.07);
-          border-radius: 28px;
-          padding: 2.5rem;
-          box-shadow: 0 0 0 1px rgba(79,255,176,0.04), 0 32px 80px rgba(0,0,0,0.5);
+          border: 1px solid rgba(244,114,182,0.12);
+          border-radius: 28px; padding: 2.5rem;
+          box-shadow: 0 0 0 1px rgba(244,114,182,0.04), 0 32px 80px rgba(0,0,0,0.5);
         }
 
         .eyebrow {
           font-family: 'DM Sans', sans-serif;
-          font-size: 0.7rem;
-          font-weight: 500;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
-          color: #4fffb0;
-          opacity: 0.7;
-          margin-bottom: 0.5rem;
+          font-size: 0.7rem; font-weight: 500;
+          letter-spacing: 0.18em; text-transform: uppercase;
+          color: #f472b6; opacity: 0.7; margin-bottom: 0.5rem;
         }
 
         .card-title {
           font-family: 'Syne', sans-serif;
-          font-size: 2rem;
-          font-weight: 800;
-          color: #fff;
-          line-height: 1.1;
-          letter-spacing: -0.02em;
-          margin-bottom: 2rem;
+          font-size: 2rem; font-weight: 800;
+          color: #fff; line-height: 1.1;
+          letter-spacing: -0.02em; margin-bottom: 2rem;
         }
         .card-title span {
-          background: linear-gradient(135deg, #4fffb0, #38bdf8);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
+          background: linear-gradient(135deg, #f472b6, #c084fc, #fb923c);
+          -webkit-background-clip: text; -webkit-text-fill-color: transparent;
         }
 
         .section-label {
           font-family: 'DM Sans', sans-serif;
-          font-size: 0.7rem;
-          font-weight: 500;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
+          font-size: 0.7rem; font-weight: 500;
+          letter-spacing: 0.12em; text-transform: uppercase;
           color: rgba(255,255,255,0.25);
-          margin-bottom: 0.75rem;
-          margin-top: 0.25rem;
+          margin-bottom: 0.75rem; margin-top: 0.25rem;
         }
 
-        .grid-2 {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 0.75rem;
-        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
         @media (max-width: 560px) {
           .grid-2 { grid-template-columns: 1fr; }
           .card { padding: 1.5rem; }
@@ -263,183 +201,127 @@ export default function UploadPage() {
 
         .select-wrapper { position: relative; }
         .select-wrapper select {
-          width: 100%;
-          padding: 0.875rem 1rem;
-          padding-right: 2.5rem;
+          width: 100%; padding: 0.875rem 1rem; padding-right: 2.5rem;
           border-radius: 1rem;
-          background: #0f1117;
-          border: 1px solid rgba(255,255,255,0.10);
-          color: #fff;
-          font-family: 'DM Sans', sans-serif;
-          font-size: 0.875rem;
-          outline: none;
-          appearance: none;
-          cursor: pointer;
-          transition: border-color 0.2s;
+          background: rgba(30,15,38,0.8);
+          border: 1px solid rgba(244,114,182,0.12);
+          color: #fff; font-family: 'DM Sans', sans-serif;
+          font-size: 0.875rem; outline: none;
+          appearance: none; cursor: pointer; transition: border-color 0.2s;
         }
-        .select-wrapper select:focus { border-color: rgba(79,255,176,0.6); }
+        .select-wrapper select:focus { border-color: rgba(244,114,182,0.6); }
         .select-wrapper::after {
-          content: '';
-          position: absolute;
-          right: 14px; top: 50%;
-          transform: translateY(-50%);
+          content: ''; position: absolute;
+          right: 14px; top: 50%; transform: translateY(-50%);
           width: 0; height: 0;
-          border-left: 4px solid transparent;
-          border-right: 4px solid transparent;
-          border-top: 5px solid rgba(255,255,255,0.3);
-          pointer-events: none;
+          border-left: 4px solid transparent; border-right: 4px solid transparent;
+          border-top: 5px solid rgba(244,114,182,0.4); pointer-events: none;
         }
 
-        .semester-pills {
-          display: flex;
-          gap: 0.4rem;
-          flex-wrap: wrap;
-          margin-top: 0.25rem;
-        }
+        .semester-pills { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.25rem; }
         .pill {
-          padding: 0.45rem 0.9rem;
-          border-radius: 999px;
-          border: 1px solid rgba(255,255,255,0.1);
-          background: #0f1117;
-          color: rgba(255,255,255,0.5);
-          font-size: 0.8rem;
-          font-family: 'DM Sans', sans-serif;
-          cursor: pointer;
-          transition: all 0.15s;
+          padding: 0.45rem 0.9rem; border-radius: 999px;
+          border: 1px solid rgba(244,114,182,0.12);
+          background: rgba(30,15,38,0.8);
+          color: rgba(255,255,255,0.45);
+          font-size: 0.8rem; font-family: 'DM Sans', sans-serif;
+          cursor: pointer; transition: all 0.15s;
         }
-        .pill:hover { border-color: rgba(79,255,176,0.4); color: rgba(79,255,176,0.8); }
+        .pill:hover { border-color: rgba(244,114,182,0.4); color: rgba(244,114,182,0.8); }
         .pill.active {
-          background: rgba(79,255,176,0.1);
-          border-color: rgba(79,255,176,0.5);
-          color: #4fffb0;
-          font-weight: 500;
+          background: rgba(244,114,182,0.1);
+          border-color: rgba(244,114,182,0.5);
+          color: #f472b6; font-weight: 500;
         }
 
-        .divider {
-          height: 1px;
-          background: rgba(255,255,255,0.05);
-          margin: 1.5rem 0;
-        }
+        .divider { height: 1px; background: rgba(244,114,182,0.07); margin: 1.5rem 0; }
 
         .drop-zone {
-          border: 1.5px dashed rgba(255,255,255,0.12);
-          border-radius: 1.25rem;
-          padding: 2rem 1.5rem;
-          text-align: center;
-          cursor: pointer;
-          transition: all 0.2s;
-          background: rgba(255,255,255,0.02);
+          border: 1.5px dashed rgba(244,114,182,0.18);
+          border-radius: 1.25rem; padding: 2rem 1.5rem;
+          text-align: center; cursor: pointer;
+          transition: all 0.2s; background: rgba(244,114,182,0.02);
         }
         .drop-zone:hover, .drop-zone.over {
-          border-color: rgba(79,255,176,0.4);
-          background: rgba(79,255,176,0.03);
+          border-color: rgba(244,114,182,0.45);
+          background: rgba(244,114,182,0.04);
         }
         .drop-zone.has-file {
-          border-color: rgba(79,255,176,0.35);
-          background: rgba(79,255,176,0.04);
+          border-color: rgba(244,114,182,0.4);
+          background: rgba(244,114,182,0.05);
         }
         .drop-zone-icon {
-          width: 40px; height: 40px;
-          margin: 0 auto 0.75rem;
-          background: rgba(255,255,255,0.05);
+          width: 40px; height: 40px; margin: 0 auto 0.75rem;
+          background: rgba(244,114,182,0.08);
           border-radius: 12px;
-          display: flex; align-items: center; justify-content: center;
-          font-size: 1.2rem;
+          display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
         }
         .drop-zone-title {
           font-family: 'DM Sans', sans-serif;
           font-size: 0.9rem; font-weight: 500;
-          color: rgba(255,255,255,0.7);
-          margin-bottom: 0.25rem;
+          color: rgba(255,255,255,0.65); margin-bottom: 0.25rem;
         }
-        .drop-zone-sub { font-size: 0.75rem; color: rgba(255,255,255,0.25); }
+        .drop-zone-sub { font-size: 0.75rem; color: rgba(255,255,255,0.22); }
 
         .file-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.4rem;
-          background: rgba(79,255,176,0.1);
-          border: 1px solid rgba(79,255,176,0.25);
-          padding: 0.3rem 0.75rem;
-          border-radius: 999px;
-          font-size: 0.75rem;
-          color: #4fffb0;
-          margin-top: 0.5rem;
-          max-width: 100%;
-          overflow: hidden;
+          display: inline-flex; align-items: center; gap: 0.4rem;
+          background: rgba(244,114,182,0.1);
+          border: 1px solid rgba(244,114,182,0.25);
+          padding: 0.3rem 0.75rem; border-radius: 999px;
+          font-size: 0.75rem; color: #f472b6;
+          margin-top: 0.5rem; max-width: 100%; overflow: hidden;
         }
-        .file-badge-name {
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-          max-width: 200px;
-        }
-        .file-badge-remove {
-          cursor: pointer; opacity: 0.6;
-          transition: opacity 0.15s; flex-shrink: 0;
-        }
+        .file-badge-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+        .file-badge-remove { cursor: pointer; opacity: 0.6; transition: opacity 0.15s; flex-shrink: 0; }
         .file-badge-remove:hover { opacity: 1; }
 
         .upload-btn {
-          width: 100%;
-          padding: 1rem;
-          margin-top: 1.75rem;
-          border-radius: 1rem;
-          background: linear-gradient(135deg, #4fffb0, #38bdf8);
-          color: #070a0f;
-          font-family: 'Syne', sans-serif;
-          font-size: 0.95rem; font-weight: 700;
-          letter-spacing: 0.02em;
+          width: 100%; padding: 1rem; margin-top: 1.75rem; border-radius: 1rem;
+          background: linear-gradient(135deg, #f472b6, #c084fc, #fb923c);
+          color: #1a0a20; font-family: 'Syne', sans-serif;
+          font-size: 0.95rem; font-weight: 700; letter-spacing: 0.02em;
           border: none; cursor: pointer;
           transition: opacity 0.2s, transform 0.15s;
+          box-shadow: 0 0 24px rgba(244,114,182,0.3);
         }
-        .upload-btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+        .upload-btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 0 36px rgba(244,114,182,0.45); }
         .upload-btn:active:not(:disabled) { transform: translateY(0); }
-        .upload-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+        .upload-btn:disabled { cursor: not-allowed; opacity: 0.5; }
 
         .progress-bar-wrap {
           width: 100%; height: 3px;
-          background: rgba(255,255,255,0.06);
-          border-radius: 999px;
-          margin-top: 1rem; overflow: hidden;
+          background: rgba(244,114,182,0.08);
+          border-radius: 999px; margin-top: 1rem; overflow: hidden;
         }
         .progress-bar-fill {
           height: 100%;
-          background: linear-gradient(90deg, #4fffb0, #38bdf8);
-          border-radius: 999px;
-          transition: width 0.3s ease;
+          background: linear-gradient(90deg, #f472b6, #c084fc, #fb923c);
+          border-radius: 999px; transition: width 0.3s ease;
         }
 
         .status-message {
-          margin-top: 1rem;
-          padding: 0.75rem 1rem;
-          border-radius: 1rem;
-          font-size: 0.85rem;
-          font-family: 'DM Sans', sans-serif;
+          margin-top: 1rem; padding: 0.75rem 1rem; border-radius: 1rem;
+          font-size: 0.85rem; font-family: 'DM Sans', sans-serif;
           display: flex; align-items: center; gap: 0.6rem;
         }
         .status-success {
-          background: rgba(79,255,176,0.08);
-          border: 1px solid rgba(79,255,176,0.2);
-          color: #4fffb0;
+          background: rgba(244,114,182,0.08);
+          border: 1px solid rgba(244,114,182,0.2); color: #f472b6;
         }
         .status-error {
           background: rgba(248,113,113,0.08);
-          border: 1px solid rgba(248,113,113,0.2);
-          color: #f87171;
+          border: 1px solid rgba(248,113,113,0.2); color: #f87171;
         }
 
         .hidden-input { display: none; }
 
         .spinner {
           width: 16px; height: 16px;
-          border: 2px solid rgba(7,10,15,0.3);
-          border-top-color: #070a0f;
+          border: 2px solid rgba(26,10,32,0.3);
+          border-top-color: #1a0a20;
           border-radius: 50%;
           animation: spin 0.7s linear infinite;
-          display: inline-block;
-          vertical-align: middle;
-          margin-right: 0.5rem;
+          display: inline-block; vertical-align: middle; margin-right: 0.5rem;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
@@ -447,67 +329,36 @@ export default function UploadPage() {
       <div className="upload-page">
         <div className="bg-orb orb-1" />
         <div className="bg-orb orb-2" />
+        <div className="bg-orb orb-3" />
 
         <div className="card">
           <p className="eyebrow">Question Paper Repository</p>
           <h1 className="card-title">Upload a <span>Paper</span></h1>
 
-          {/* Institution Details */}
           <p className="section-label">Institution Details</p>
           <div className="grid-2">
-            <InputField
-              placeholder="College / University"
-              value={college}
-              onChange={setCollege}
-              disabled={isUploading}
-            />
-            <InputField
-              placeholder="Branch / Department"
-              value={branch}
-              onChange={setBranch}
-              disabled={isUploading}
-            />
-            <InputField
-              placeholder="Year (e.g. 2024)"
-              value={year}
-              onChange={setYear}
-              type="number"
-              disabled={isUploading}
-            />
-            <InputField
-              placeholder="Subject"
-              value={subject}
-              onChange={setSubject}
-              disabled={isUploading}
-            />
+            <InputField placeholder="College / University" value={college} onChange={setCollege} disabled={isUploading} />
+            <InputField placeholder="Branch / Department"  value={branch}   onChange={setBranch}   disabled={isUploading} />
+            <InputField placeholder="Year (e.g. 2024)"     value={year}     onChange={setYear}     type="number" disabled={isUploading} />
+            <InputField placeholder="Subject"              value={subject}  onChange={setSubject}  disabled={isUploading} />
           </div>
 
-          {/* Semester */}
           <div style={{ marginTop: "1rem" }}>
             <p className="section-label">Semester</p>
             <div className="semester-pills">
               {SEMESTERS.map((s) => (
-                <button
-                  key={s}
-                  className={`pill ${semester === s ? "active" : ""}`}
-                  onClick={() => setSemester(s)}
-                  disabled={isUploading}
-                >
+                <button key={s} className={`pill ${semester === s ? "active" : ""}`}
+                  onClick={() => setSemester(s)} disabled={isUploading}>
                   Sem {s}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Exam Type */}
           <div style={{ marginTop: "1.25rem" }}>
             <p className="section-label">Exam Type</p>
             <div className="select-wrapper">
-              <select
-                value={examType}
-                onChange={(e) => setExamType(e.target.value)}
-                disabled={isUploading}
-              >
+              <select value={examType} onChange={(e) => setExamType(e.target.value)} disabled={isUploading}>
                 {EXAM_TYPES.map((t) => <option key={t}>{t}</option>)}
               </select>
             </div>
@@ -515,7 +366,6 @@ export default function UploadPage() {
 
           <div className="divider" />
 
-          {/* File Drop Zone */}
           <p className="section-label">Question Paper File</p>
           <div
             className={`drop-zone ${dragOver ? "over" : ""} ${file ? "has-file" : ""}`}
@@ -524,13 +374,8 @@ export default function UploadPage() {
             onDrop={(e) => handleDrop(e, "file")}
             onClick={() => fileInputRef.current?.click()}
           >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".pdf,image/*"
-              className="hidden-input"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-            />
+            <input ref={fileInputRef} type="file" accept=".pdf,image/*" className="hidden-input"
+              onChange={(e) => setFile(e.target.files?.[0] || null)} />
             <div className="drop-zone-icon">{file ? "📄" : "⬆️"}</div>
             {file ? (
               <>
@@ -548,7 +393,6 @@ export default function UploadPage() {
             )}
           </div>
 
-          {/* Thumbnail Drop Zone */}
           {isPdf && (
             <div style={{ marginTop: "1rem" }}>
               <p className="section-label">Thumbnail Image</p>
@@ -559,13 +403,8 @@ export default function UploadPage() {
                 onDrop={(e) => handleDrop(e, "thumb")}
                 onClick={() => thumbInputRef.current?.click()}
               >
-                <input
-                  ref={thumbInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden-input"
-                  onChange={(e) => setThumbnail(e.target.files?.[0] || null)}
-                />
+                <input ref={thumbInputRef} type="file" accept="image/*" className="hidden-input"
+                  onChange={(e) => setThumbnail(e.target.files?.[0] || null)} />
                 <div className="drop-zone-icon">🖼️</div>
                 {thumbnail ? (
                   <>
@@ -585,28 +424,23 @@ export default function UploadPage() {
             </div>
           )}
 
-          {/* Upload Button */}
           <button className="upload-btn" onClick={uploadPaper} disabled={isUploading}>
             {isUploading ? <><span className="spinner" />Uploading…</> : "Submit Paper →"}
           </button>
 
-          {/* Progress Bar */}
           {isUploading && (
             <div className="progress-bar-wrap">
               <div className="progress-bar-fill" style={{ width: `${progress}%` }} />
             </div>
           )}
 
-          {/* Status */}
           {stage === "success" && (
             <div className="status-message status-success">
               ✓ Paper uploaded successfully — pending review.
             </div>
           )}
           {stage === "error" && errorMsg && (
-            <div className="status-message status-error">
-              ✕ {errorMsg}
-            </div>
+            <div className="status-message status-error">✕ {errorMsg}</div>
           )}
         </div>
       </div>
